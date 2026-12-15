@@ -1,0 +1,7 @@
+{
+  "componentsPath": "src/components/ui",
+  "utilsPath": "src/lib/utils",
+  "globalCss": "src/index.css",
+  "tailwind": true,
+  "rsc": false
+}
