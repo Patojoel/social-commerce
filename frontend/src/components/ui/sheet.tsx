@@ -3,6 +3,7 @@ import { Dialog as SheetPrimitive } from "@base-ui/react/dialog"
 import { cn } from "@/shared/lib/utils"
 
 import { Button } from "@/components/ui/button"
+import { useI8nConverter } from "@/lib/i8n/hooks/useI8nConverter"
 import { HugeiconsIcon } from "@hugeicons/react"
 import { Cancel01Icon } from "@hugeicons/core-free-icons"
 
@@ -45,6 +46,8 @@ function SheetContent({
   side?: "top" | "right" | "bottom" | "left"
   showCloseButton?: boolean
 }) {
+  const { formatMessage } = useI8nConverter()
+
   return (
     <SheetPortal>
       <SheetOverlay />
@@ -70,7 +73,9 @@ function SheetContent({
             }
           >
             <HugeiconsIcon icon={Cancel01Icon} strokeWidth={2} />
-            <span className="sr-only">Close</span>
+            <span className="sr-only">
+              {formatMessage({ id: "common.close" })}
+            </span>
           </SheetPrimitive.Close>
         )}
       </SheetPrimitive.Popup>

@@ -24,8 +24,8 @@ export const AppRouter = ({ store }: { store: AppStore }) =>
           path: "dashboard",
           element: (
             <ModulePlaceholder
-              title="Administration"
-              description="Vue générale de la plateforme."
+              titleId="app.admin"
+              descriptionId="pages.admin.dashboard.description"
             />
           ),
         },
@@ -33,8 +33,8 @@ export const AppRouter = ({ store }: { store: AppStore }) =>
           path: "analytics",
           element: (
             <ModulePlaceholder
-              title="Analytiques"
-              description="Indicateurs globaux de la plateforme."
+              titleId="sidebar.analytics"
+              descriptionId="pages.admin.analytics.description"
             />
           ),
         },
@@ -42,8 +42,8 @@ export const AppRouter = ({ store }: { store: AppStore }) =>
           path: "users",
           element: (
             <ModulePlaceholder
-              title="Utilisateurs"
-              description="Gestion des utilisateurs de la plateforme."
+              titleId="sidebar.users"
+              descriptionId="pages.admin.users.description"
             />
           ),
         },
@@ -51,8 +51,8 @@ export const AppRouter = ({ store }: { store: AppStore }) =>
           path: "businesses",
           element: (
             <ModulePlaceholder
-              title="Entreprises"
-              description="Gestion des entreprises inscrites."
+              titleId="sidebar.businesses"
+              descriptionId="pages.admin.businesses.description"
             />
           ),
         },
@@ -60,8 +60,8 @@ export const AppRouter = ({ store }: { store: AppStore }) =>
           path: "payments",
           element: (
             <ModulePlaceholder
-              title="Paiements"
-              description="Suivi des paiements."
+              titleId="sidebar.payments"
+              descriptionId="pages.admin.payments.description"
             />
           ),
         },
@@ -69,8 +69,8 @@ export const AppRouter = ({ store }: { store: AppStore }) =>
           path: "credits",
           element: (
             <ModulePlaceholder
-              title="Crédits"
-              description="Configuration et suivi des crédits."
+              titleId="sidebar.credits"
+              descriptionId="pages.admin.credits.description"
             />
           ),
         },
@@ -78,8 +78,8 @@ export const AppRouter = ({ store }: { store: AppStore }) =>
           path: "transactions",
           element: (
             <ModulePlaceholder
-              title="Transactions"
-              description="Suivi des transactions de la plateforme."
+              titleId="sidebar.transactions"
+              descriptionId="pages.admin.transactions.description"
             />
           ),
         },
@@ -87,8 +87,8 @@ export const AppRouter = ({ store }: { store: AppStore }) =>
           path: "settings",
           element: (
             <ModulePlaceholder
-              title="Paramètres"
-              description="Configuration de la plateforme."
+              titleId="sidebar.settings"
+              descriptionId="pages.admin.settings.description"
             />
           ),
         },

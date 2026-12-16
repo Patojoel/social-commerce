@@ -1,29 +1,12 @@
 "use client";
 
 import * as React from "react";
-import {
-  // BellIcon,
-  // CalendarIcon,
-  ChevronRightIcon,
-  // ChevronsUpDownIcon,
-  // CreditCardIcon,
-  // FolderIcon,
-  // InboxIcon,
-  // LayoutDashboardIcon,
-  // LogOutIcon,
-  // PlusIcon,
-  // SettingsIcon,
-  // UserIcon,
-  // UsersIcon,
-  type LucideIcon,
-} from "lucide-react";
-import { useLocation, useNavigate } from "react-router-dom";
-// import { cn } from "@/lib/utils";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { ChevronRightIcon } from "lucide-react";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import {
   Breadcrumb,
   BreadcrumbItem,
-  // BreadcrumbLink,
+  BreadcrumbLink,
   BreadcrumbList,
   BreadcrumbPage,
   BreadcrumbSeparator,
@@ -33,16 +16,6 @@ import {
   CollapsiblePanel,
   CollapsiblePrimitive,
 } from "@/components/ui/collapsible";
-// import {
-//   DropdownMenu,
-//   DropdownMenuContent,
-//   DropdownMenuGroup,
-//   DropdownMenuItem,
-//   DropdownMenuLabel,
-//   DropdownMenuSeparator,
-//   DropdownMenuShortcut,
-//   DropdownMenuTrigger,
-// } from "@/components/ui/dropdown-menu";
 import { Separator } from "@/components/ui/separator";
 import {
   Sidebar,
@@ -64,93 +37,38 @@ import {
   SidebarTrigger,
   useSidebar,
 } from "@/components/ui/sidebar";
+import { LanguageToggle } from "@/components/ui/language-toggle";
+import { ThemeToggle } from "@/components/ui/theme-toggle";
+import { toast } from "@/components/ui/toast";
+import { UserMenu } from "@/components/ui/app-shell/user-menu";
+import { WorkspaceSwitcher } from "@/components/ui/app-shell/workspace-switcher";
+import { useI8nConverter } from "@/lib/i8n/hooks/useI8nConverter";
+import type { LocalMessage } from "@/lib/i8n/lang/fr";
 
 import type {
   AppShellConfig,
   AppShellNavItem,
+  AppShellWorkspace,
 } from "@/components/ui/app-shell/types"
-// interface NavItem {
-//   title: string;
-//   href: string;
-//   icon: LucideIcon;
-//   badge?: string;
-//   items?: AppShellNavItem[]
-// }
 
-// Replace these with your app's routes.
-// const workspaces = [
-//   { name: "Acme Inc", plan: "Pro" },
-//   { name: "Acme Labs", plan: "Free" },
-// ];
-
-
-// const user = { name: "Ada Park", email: "ada@acme.com", initials: "AP" };
-
-function findTitle(config: AppShellConfig, pathname: string) {
+function findTitleId(
+  config: AppShellConfig,
+  pathname: string,
+): LocalMessage {
   for (const group of config.navigation) {
     for (const item of group.items) {
-      if (item.href === pathname) return item.title
+      if (item.href === pathname) return item.titleId
 
       const child = item.items?.find(
         (sub) => sub.href === pathname
       )
 
-      if (child) return child.title
+      if (child) return child.titleId
     }
   }
 
-  return "Dashboard"
+  return "sidebar.dashboard"
 }
-
-// function WorkspaceSwitcher() {
-//   const [active, setActive] = React.useState(workspaces[0]);
-
-//   return (
-//     <SidebarMenu>
-//       <SidebarMenuItem>
-//         <DropdownMenu>
-//           <DropdownMenuTrigger
-//             render={
-//               <SidebarMenuButton size="lg" tooltip={active.name}>
-//                 <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary text-xs/4 font-semibold text-primary-foreground">
-//                   {active.name.slice(0, 1)}
-//                 </span>
-//                 <span className="flex min-w-0 flex-1 flex-col">
-//                   <span className="truncate font-medium">{active.name}</span>
-//                   <span className="truncate text-xs/4 text-muted-foreground">
-//                     {active.plan}
-//                   </span>
-//                 </span>
-//                 <ChevronsUpDownIcon
-//                   aria-hidden="true"
-//                   className="ml-auto text-muted-foreground"
-//                 />
-//               </SidebarMenuButton>
-//             }
-//           />
-//           <DropdownMenuContent className="w-56" align="start">
-//             <DropdownMenuGroup>
-//               <DropdownMenuLabel>Workspaces</DropdownMenuLabel>
-//               {workspaces.map((workspace) => (
-//                 <DropdownMenuItem
-//                   key={workspace.name}
-//                   onClick={() => setActive(workspace)}
-//                 >
-//                   {workspace.name}
-//                 </DropdownMenuItem>
-//               ))}
-//             </DropdownMenuGroup>
-//             <DropdownMenuSeparator />
-//             <DropdownMenuItem>
-//               <PlusIcon aria-hidden="true" />
-//               Create workspace
-//             </DropdownMenuItem>
-//           </DropdownMenuContent>
-//         </DropdownMenu>
-//       </SidebarMenuItem>
-//     </SidebarMenu>
-//   );
-// }
 
 function NavGroup({
   label,
@@ -166,7 +84,16 @@ function NavGroup({
     href: string,
   ) => void;
 }) {
-  const { state, isMobile, setOpen } = useSidebar();
+  const { state, isMobile, setOpen, setOpenMobile } = useSidebar();
+  const { formatMessage } = useI8nConverter();
+
+  const handleNavigate = (
+    event: React.MouseEvent<HTMLAnchorElement>,
+    href: string,
+  ) => {
+    setOpenMobile(false);
+    onNavigate(event, href);
+  };
 
   return (
     <SidebarGroup>
@@ -176,14 +103,14 @@ function NavGroup({
           {items.map((item) =>
             item.items ? (
               <Collapsible
-                key={item.title}
+                key={item.titleId}
                 defaultOpen={item.items.some((sub) => sub.href === activeHref)}
                 render={<SidebarMenuItem />}
               >
                 <CollapsiblePrimitive.Trigger
                   render={
                     <SidebarMenuButton
-                      tooltip={item.title}
+                      tooltip={formatMessage({ id: item.titleId })}
                       className="group/collapsible"
                       onClick={() => {
                         // On the icon rail, expand the sidebar so the sub-pages are visible.
@@ -193,7 +120,7 @@ function NavGroup({
                   }
                 >
                   <item.icon aria-hidden="true" />
-                  <span>{item.title}</span>
+                  <span>{formatMessage({ id: item.titleId })}</span>
                   <ChevronRightIcon
                     aria-hidden="true"
                     className="ml-auto text-muted-foreground transition-transform duration-160 group-data-panel-open/collapsible:rotate-90 motion-reduce:transition-none"
@@ -209,9 +136,9 @@ function NavGroup({
                           aria-current={
                             sub.href === activeHref ? "page" : undefined
                           }
-                          onClick={(event) => onNavigate(event, sub.href)}
+                          onClick={(event) => handleNavigate(event, sub.href)}
                         >
-                          <span>{sub.title}</span>
+                          <span>{formatMessage({ id: sub.titleId })}</span>
                         </SidebarMenuSubButton>
                       </SidebarMenuSubItem>
                     ))}
@@ -219,9 +146,9 @@ function NavGroup({
                 </CollapsiblePanel>
               </Collapsible>
             ) : (
-              <SidebarMenuItem key={item.title}>
+              <SidebarMenuItem key={item.titleId}>
                 <SidebarMenuButton
-                  tooltip={item.title}
+                  tooltip={formatMessage({ id: item.titleId })}
                   isActive={item.href === activeHref}
                   render={
                     <a
@@ -229,17 +156,20 @@ function NavGroup({
                       aria-current={
                         item.href === activeHref ? "page" : undefined
                       }
-                      onClick={(event) => onNavigate(event, item.href)}
+                      onClick={(event) => handleNavigate(event, item.href)}
                     />
                   }
                 >
                   <item.icon aria-hidden="true" />
-                  <span>{item.title}</span>
+                  <span>{formatMessage({ id: item.titleId })}</span>
                 </SidebarMenuButton>
                 {item.badge ? (
                   <SidebarMenuBadge>
                     {item.badge}
-                    <span className="sr-only"> unread</span>
+                    <span className="sr-only">
+                      {" "}
+                      {formatMessage({ id: "appShell.pending" })}
+                    </span>
                   </SidebarMenuBadge>
                 ) : null}
               </SidebarMenuItem>
@@ -250,55 +180,6 @@ function NavGroup({
     </SidebarGroup>
   );
 }
-
-// function UserMenu() {
-//   return (
-//     <SidebarMenu>
-//       <SidebarMenuItem>
-//         <DropdownMenu>
-//           <DropdownMenuTrigger
-//             render={
-//               <SidebarMenuButton size="lg" tooltip={user.name}>
-//                 <Avatar size="sm" className="shrink-0">
-//                   <AvatarFallback>{user.initials}</AvatarFallback>
-//                 </Avatar>
-//                 <span className="flex min-w-0 flex-1 flex-col">
-//                   <span className="truncate font-medium">{user.name}</span>
-//                   <span className="truncate text-xs/4 text-muted-foreground">
-//                     {user.email}
-//                   </span>
-//                 </span>
-//                 <ChevronsUpDownIcon
-//                   aria-hidden="true"
-//                   className="ml-auto text-muted-foreground"
-//                 />
-//               </SidebarMenuButton>
-//             }
-//           />
-//           <DropdownMenuContent className="w-56" side="top" align="start">
-//             <DropdownMenuGroup>
-//               <DropdownMenuLabel>{user.email}</DropdownMenuLabel>
-//               <DropdownMenuItem>
-//                 <UserIcon aria-hidden="true" />
-//                 Account
-//               </DropdownMenuItem>
-//               <DropdownMenuItem>
-//                 <BellIcon aria-hidden="true" />
-//                 Notifications
-//               </DropdownMenuItem>
-//             </DropdownMenuGroup>
-//             <DropdownMenuSeparator />
-//             <DropdownMenuItem>
-//               <LogOutIcon aria-hidden="true" />
-//               Log out
-//               <DropdownMenuShortcut>⇧⌘Q</DropdownMenuShortcut>
-//             </DropdownMenuItem>
-//           </DropdownMenuContent>
-//         </DropdownMenu>
-//       </SidebarMenuItem>
-//     </SidebarMenu>
-//   );
-// }
 
 export interface AppShellBlockProps {
   /** Page content rendered beside the sidebar. */
@@ -322,7 +203,58 @@ function AppShellBlock({
   const location = useLocation();
   const navigate = useNavigate();
 
+  const { formatMessage } = useI8nConverter();
+
   const activeHref = location.pathname;
+  const brand = formatMessage({ id: config.brandId });
+
+  // Kept here because the mobile sidebar unmounts its content when it closes.
+  // Local to the session until the API is available.
+  const [workspaces, setWorkspaces] = React.useState(config.workspaces ?? []);
+  const [activeWorkspaceId, setActiveWorkspaceId] = React.useState(
+    workspaces[0]?.id,
+  );
+  const [notifications, setNotifications] = React.useState(
+    config.notifications,
+  );
+
+  const activeWorkspace = workspaces.find(
+    (workspace) => workspace.id === activeWorkspaceId,
+  );
+
+  const handleCreateWorkspace = (name: string) => {
+    const workspace: AppShellWorkspace = {
+      id: `workspace-${Date.now()}`,
+      name,
+      plan: "free",
+    };
+
+    setWorkspaces((current) => [...current, workspace]);
+    setActiveWorkspaceId(workspace.id);
+  };
+
+  const handleReadNotification = (notificationId: string) => {
+    setNotifications((current) =>
+      current.map((item) =>
+        item.id === notificationId ? { ...item, read: true } : item,
+      ),
+    );
+  };
+
+  const handleReadAllNotifications = () => {
+    setNotifications((current) =>
+      current.map((item) => ({ ...item, read: true })),
+    );
+  };
+
+  // Mock: replace with the real logout once authentication exists.
+  const handleLogout = () => {
+    toast.add({
+      type: "info",
+      title: formatMessage({ id: "appShell.logoutMock" }),
+      description: formatMessage({ id: "appShell.logoutMockDescription" }),
+    });
+  };
 
   const handleNavigate = (
     event: React.MouseEvent<HTMLAnchorElement>,
@@ -336,23 +268,35 @@ function AppShellBlock({
     <SidebarProvider defaultOpen={defaultOpen} className={className}>
       <Sidebar collapsible={collapsible}>
         <SidebarHeader>
-          <SidebarMenu>
-            <SidebarMenuItem>
-              <SidebarMenuButton size="lg">
-                <span className="flex size-8 items-center justify-center rounded-lg bg-primary text-primary-foreground">
-                  {config.brand.charAt(0)}
-                </span>
-                <span className="truncate font-semibold">{config.brand}</span>
-              </SidebarMenuButton>
-            </SidebarMenuItem>
-          </SidebarMenu>
+          {activeWorkspace ? (
+            <WorkspaceSwitcher
+              workspaces={workspaces}
+              activeWorkspace={activeWorkspace}
+              onSelect={setActiveWorkspaceId}
+              onCreate={handleCreateWorkspace}
+            />
+          ) : (
+            <SidebarMenu>
+              <SidebarMenuItem>
+                <SidebarMenuButton
+                  size="lg"
+                  render={<Link to={config.homeHref} />}
+                >
+                  <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary text-primary-foreground">
+                    {brand.charAt(0)}
+                  </span>
+                  <span className="truncate font-semibold">{brand}</span>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+            </SidebarMenu>
+          )}
         </SidebarHeader>
 
         <SidebarContent>
           {config.navigation.map((group) => (
             <NavGroup
-              key={group.label}
-              label={group.label}
+              key={group.labelId}
+              label={formatMessage({ id: group.labelId })}
               items={group.items}
               activeHref={activeHref}
               onNavigate={handleNavigate}
@@ -361,24 +305,14 @@ function AppShellBlock({
         </SidebarContent>
 
         <SidebarFooter>
-          <SidebarMenu>
-            <SidebarMenuItem>
-              <SidebarMenuButton size="lg">
-                <Avatar size="sm">
-                  <AvatarFallback>{config.user.initials}</AvatarFallback>
-                </Avatar>
-
-                <span className="flex min-w-0 flex-1 flex-col">
-                  <span className="truncate font-medium">
-                    {config.user.name}
-                  </span>
-                  <span className="truncate text-xs text-muted-foreground">
-                    {config.user.email}
-                  </span>
-                </span>
-              </SidebarMenuButton>
-            </SidebarMenuItem>
-          </SidebarMenu>
+          <UserMenu
+            user={config.user}
+            notifications={notifications}
+            onReadNotification={handleReadNotification}
+            onReadAllNotifications={handleReadAllNotifications}
+            onAccount={() => navigate(config.accountHref)}
+            onLogout={handleLogout}
+          />
         </SidebarFooter>
       </Sidebar>
 
@@ -391,40 +325,49 @@ function AppShellBlock({
           <Breadcrumb>
             <BreadcrumbList>
               <BreadcrumbItem className="max-sm:hidden">
-                <BreadcrumbPage>{config.brand}</BreadcrumbPage>
+                <BreadcrumbLink render={<Link to={config.homeHref} />}>
+                  {brand}
+                </BreadcrumbLink>
               </BreadcrumbItem>
 
               <BreadcrumbSeparator className="max-sm:hidden" />
 
               <BreadcrumbItem>
-                <BreadcrumbPage>{findTitle(config, activeHref)}</BreadcrumbPage>
+                <BreadcrumbPage>
+                  {formatMessage({ id: findTitleId(config, activeHref) })}
+                </BreadcrumbPage>
               </BreadcrumbItem>
             </BreadcrumbList>
           </Breadcrumb>
+
+          <div className="ml-auto flex items-center gap-1">
+            <LanguageToggle />
+            <ThemeToggle />
+          </div>
         </header>
 
         <main className="flex flex-1 flex-col gap-4 p-4 md:p-6">
-          {children}
+          {children ?? <AppShellPlaceholder />}
         </main>
       </SidebarInset>
     </SidebarProvider>
   );
 }
 
-// function AppShellPlaceholder() {
-//   return (
-//     <>
-//       <div className="grid gap-4 sm:grid-cols-3">
-//         {[0, 1, 2].map((index) => (
-//           <div
-//             key={index}
-//             className="aspect-video rounded-xl border border-dashed border-border bg-muted/40"
-//           />
-//         ))}
-//       </div>
-//       <div className="min-h-64 flex-1 rounded-xl border border-dashed border-border bg-muted/40" />
-//     </>
-//   );
-// }
+function AppShellPlaceholder() {
+  return (
+    <>
+      <div className="grid gap-4 sm:grid-cols-3">
+        {[0, 1, 2].map((index) => (
+          <div
+            key={index}
+            className="aspect-video rounded-xl border border-dashed border-border bg-muted/40"
+          />
+        ))}
+      </div>
+      <div className="min-h-64 flex-1 rounded-xl border border-dashed border-border bg-muted/40" />
+    </>
+  );
+}
 
 export { AppShellBlock };

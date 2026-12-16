@@ -19,8 +19,8 @@ export const workspaceRoutes = (store: AppStore): RouteObject[] => [
         path: "dashboard",
         element: (
           <ModulePlaceholder
-            title="Dashboard"
-            description="Vue générale de votre activité commerciale."
+            titleId="sidebar.dashboard"
+            descriptionId="pages.workspace.dashboard.description"
           />
         ),
       },
@@ -31,8 +31,8 @@ export const workspaceRoutes = (store: AppStore): RouteObject[] => [
         path: "sales-pages",
         element: (
           <ModulePlaceholder
-            title="Pages de vente"
-            description="Créez et gérez vos pages de vente."
+            titleId="sidebar.salesPages"
+            descriptionId="pages.workspace.salesPages.description"
           />
         ),
       },
@@ -40,8 +40,8 @@ export const workspaceRoutes = (store: AppStore): RouteObject[] => [
         path: "orders",
         element: (
           <ModulePlaceholder
-            title="Commandes"
-            description="Suivez et gérez les commandes de vos clients."
+            titleId="sidebar.orders"
+            descriptionId="pages.workspace.orders.description"
           />
         ),
       },
@@ -49,8 +49,8 @@ export const workspaceRoutes = (store: AppStore): RouteObject[] => [
         path: "customers",
         element: (
           <ModulePlaceholder
-            title="Clients"
-            description="Consultez et gérez votre clientèle."
+            titleId="sidebar.customers"
+            descriptionId="pages.workspace.customers.description"
           />
         ),
       },
@@ -60,8 +60,8 @@ export const workspaceRoutes = (store: AppStore): RouteObject[] => [
         path: "marketing/campaigns",
         element: (
           <ModulePlaceholder
-            title="Campagnes"
-            description="Préparez et pilotez vos campagnes marketing."
+            titleId="sidebar.campaigns"
+            descriptionId="pages.workspace.campaigns.description"
           />
         ),
       },
@@ -69,8 +69,8 @@ export const workspaceRoutes = (store: AppStore): RouteObject[] => [
         path: "marketing/publications",
         element: (
           <ModulePlaceholder
-            title="Publications"
-            description="Gérez vos publications sur les réseaux sociaux."
+            titleId="sidebar.publications"
+            descriptionId="pages.workspace.publications.description"
           />
         ),
       },
@@ -78,8 +78,8 @@ export const workspaceRoutes = (store: AppStore): RouteObject[] => [
         path: "marketing/calendar",
         element: (
           <ModulePlaceholder
-            title="Calendrier éditorial"
-            description="Organisez vos publications dans le temps."
+            titleId="pages.workspace.calendar.title"
+            descriptionId="pages.workspace.calendar.description"
           />
         ),
       },
@@ -87,8 +87,8 @@ export const workspaceRoutes = (store: AppStore): RouteObject[] => [
         path: "marketing/analytics",
         element: (
           <ModulePlaceholder
-            title="Analytiques"
-            description="Analysez les performances de vos activités marketing."
+            titleId="sidebar.analytics"
+            descriptionId="pages.workspace.analytics.description"
           />
         ),
       },
@@ -98,8 +98,8 @@ export const workspaceRoutes = (store: AppStore): RouteObject[] => [
         path: "finance/wallet",
         element: (
           <ModulePlaceholder
-            title="Portefeuille"
-            description="Consultez votre solde et gérez vos crédits."
+            titleId="sidebar.wallet"
+            descriptionId="pages.workspace.wallet.description"
           />
         ),
       },
@@ -107,8 +107,8 @@ export const workspaceRoutes = (store: AppStore): RouteObject[] => [
         path: "finance/transactions",
         element: (
           <ModulePlaceholder
-            title="Transactions"
-            description="Consultez l'historique de vos opérations."
+            titleId="sidebar.transactions"
+            descriptionId="pages.workspace.transactions.description"
           />
         ),
       },
@@ -116,8 +116,8 @@ export const workspaceRoutes = (store: AppStore): RouteObject[] => [
         path: "finance/subscription",
         element: (
           <ModulePlaceholder
-            title="Abonnement"
-            description="Consultez et gérez votre formule d'abonnement."
+            titleId="sidebar.subscription"
+            descriptionId="pages.workspace.subscription.description"
           />
         ),
       },
@@ -127,8 +127,8 @@ export const workspaceRoutes = (store: AppStore): RouteObject[] => [
         path: "settings/integrations",
         element: (
           <ModulePlaceholder
-            title="Intégrations"
-            description="Connectez vos comptes et services externes."
+            titleId="sidebar.integrations"
+            descriptionId="pages.workspace.integrations.description"
           />
         ),
       },
@@ -136,8 +136,8 @@ export const workspaceRoutes = (store: AppStore): RouteObject[] => [
         path: "settings",
         element: (
           <ModulePlaceholder
-            title="Paramètres"
-            description="Configurez votre espace de travail."
+            titleId="sidebar.settings"
+            descriptionId="pages.workspace.settings.description"
           />
         ),
       },
@@ -145,8 +145,8 @@ export const workspaceRoutes = (store: AppStore): RouteObject[] => [
         path: "support",
         element: (
           <ModulePlaceholder
-            title="Support"
-            description="Consultez l'aide et gérez vos demandes de support."
+            titleId="sidebar.support"
+            descriptionId="pages.workspace.support.description"
           />
         ),
       },
@@ -156,8 +156,8 @@ export const workspaceRoutes = (store: AppStore): RouteObject[] => [
         path: "*",
         element: (
           <ModulePlaceholder
-            title="Page introuvable"
-            description="Cette page n'existe pas dans votre espace de travail."
+            titleId="pages.workspace.notFound.title"
+            descriptionId="pages.workspace.notFound.description"
           />
         ),
       },

@@ -3,6 +3,7 @@ import {  useSelector } from "react-redux";
 import { RouterProvider } from "react-router-dom";
 
 import { type AppStore } from "@/app/store/create-store";
+import { Toaster } from "@/components/ui/toast";
 import { AppRouter } from "./app/router/appRouter";
 
 const App = ({ appStore }: { appStore: AppStore }) => {
@@ -13,7 +14,13 @@ const App = ({ appStore }: { appStore: AppStore }) => {
     [isRehydrated, appStore],
   );
 
-  return <RouterProvider router={router} />;
+  if (!router) return null;
+
+  return (
+    <Toaster>
+      <RouterProvider router={router} />
+    </Toaster>
+  );
 };
 
 export default App;

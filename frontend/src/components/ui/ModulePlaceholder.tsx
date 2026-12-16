@@ -1,20 +1,25 @@
+import { useI8nConverter } from "@/lib/i8n/hooks/useI8nConverter"
+import type { LocalMessage } from "@/lib/i8n/lang/fr"
+
 interface ModulePlaceholderProps {
-  title: string
-  description: string
+  titleId: LocalMessage
+  descriptionId: LocalMessage
 }
 
 export function ModulePlaceholder({
-  title,
-  description,
+  titleId,
+  descriptionId,
 }: ModulePlaceholderProps) {
+  const { formatMessage } = useI8nConverter()
+
   return (
     <section className="space-y-2">
       <h1 className="text-2xl font-semibold tracking-tight">
-        {title}
+        {formatMessage({ id: titleId })}
       </h1>
 
       <p className="text-sm text-muted-foreground">
-        {description}
+        {formatMessage({ id: descriptionId })}
       </p>
     </section>
   )

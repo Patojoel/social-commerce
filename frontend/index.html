@@ -5,6 +5,22 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>frontend</title>
+    <script>
+      // Apply the theme before the first paint (see src/lib/theme/config/theme-config.ts).
+      (function () {
+        var theme = null;
+        try {
+          theme = localStorage.getItem("social-commerce:theme");
+        } catch (error) {
+          // Storage unavailable: follow the system theme.
+        }
+        var isDark =
+          theme === "dark" ||
+          (theme !== "light" &&
+            window.matchMedia("(prefers-color-scheme: dark)").matches);
+        document.documentElement.classList.toggle("dark", isDark);
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>

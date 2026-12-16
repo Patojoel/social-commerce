@@ -2,13 +2,16 @@ import * as React from "react"
 import { mergeProps } from "@base-ui/react/merge-props"
 import { useRender } from "@base-ui/react/use-render"
 import { cn } from "cn"
+import { useI8nConverter } from "@/lib/i8n/hooks/useI8nConverter"
 import { HugeiconsIcon } from "@hugeicons/react"
 import { ArrowRight01Icon, MoreHorizontalCircle01Icon } from "@hugeicons/core-free-icons"
 
 function Breadcrumb({ className, ...props }: React.ComponentProps<"nav">) {
+  const { formatMessage } = useI8nConverter()
+
   return (
     <nav
-      aria-label="breadcrumb"
+      aria-label={formatMessage({ id: "appShell.breadcrumb" })}
       data-slot="breadcrumb"
       className={cn(className)}
       {...props}
@@ -96,6 +99,8 @@ function BreadcrumbEllipsis({
   className,
   ...props
 }: React.ComponentProps<"span">) {
+  const { formatMessage } = useI8nConverter()
+
   return (
     <span
       data-slot="breadcrumb-ellipsis"
@@ -108,7 +113,7 @@ function BreadcrumbEllipsis({
       {...props}
     >
       <HugeiconsIcon icon={MoreHorizontalCircle01Icon} strokeWidth={2} />
-      <span className="sr-only">More</span>
+      <span className="sr-only">{formatMessage({ id: "common.more" })}</span>
     </span>
   )
 }

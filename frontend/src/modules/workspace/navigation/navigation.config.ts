@@ -14,109 +14,116 @@ import {
   ReceiptIcon,
   CreditCardIcon,
   SettingsIcon,
-  PlugIcon,
   HeadsetIcon,
 } from "lucide-react"
+import {
+  MOCK_PENDING_ORDERS,
+  MOCK_WORKSPACES,
+  MOCK_WORKSPACE_NOTIFICATIONS,
+  MOCK_WORKSPACE_USER,
+} from "./app-shell.mock"
 
 export const workspaceNavigation: AppShellConfig = {
-  brand: "Social Commerce",
+  brandId: "app.name",
+  homeHref: "/app/dashboard",
+  accountHref: "/app/settings",
 
   navigation: [
     {
-      label: "Vue générale",
+      labelId: "sidebar.overview",
       items: [
         {
-          title: "Dashboard",
+          titleId: "sidebar.dashboard",
           href: "/app/dashboard",
           icon: LayoutDashboardIcon,
         },
       ],
     },
     {
-      label: "Business",
+      labelId: "sidebar.business",
       items: [
         {
-          title: "Produits",
-          href: "/app/products",
+          titleId: "sidebar.products",
+          href: "/app/business/products",
           icon: PackageIcon,
         },
         {
-          title: "Pages de vente",
+          titleId: "sidebar.salesPages",
           href: "/app/sales-pages",
           icon: GlobeIcon,
         },
         {
-          title: "Commandes",
+          titleId: "sidebar.orders",
           href: "/app/orders",
           icon: ShoppingCartIcon,
+          badge: MOCK_PENDING_ORDERS,
         },
         {
-          title: "Clients",
+          titleId: "sidebar.customers",
           href: "/app/customers",
           icon: UsersIcon,
         },
       ],
     },
     {
-      label: "Marketing",
+      labelId: "sidebar.marketing",
       items: [
         {
-          title: "Campagnes",
+          titleId: "sidebar.campaigns",
           href: "/app/marketing/campaigns",
           icon: MegaphoneIcon,
         },
         {
-          title: "Publications",
+          titleId: "sidebar.publications",
           href: "/app/marketing/publications",
           icon: GlobeIcon,
         },
         {
-          title: "Calendrier",
+          titleId: "sidebar.calendar",
           href: "/app/marketing/calendar",
           icon: CalendarDaysIcon,
         },
         {
-          title: "Analytiques",
+          titleId: "sidebar.analytics",
           href: "/app/marketing/analytics",
           icon: ChartNoAxesCombinedIcon,
         },
       ],
     },
     {
-      label: "Finance",
+      labelId: "sidebar.finance",
       items: [
         {
-          title: "Portefeuille",
+          titleId: "sidebar.wallet",
           href: "/app/finance/wallet",
           icon: WalletIcon,
         },
         {
-          title: "Transactions",
+          titleId: "sidebar.transactions",
           href: "/app/finance/transactions",
           icon: ReceiptIcon,
         },
         {
-          title: "Abonnement",
+          titleId: "sidebar.subscription",
           href: "/app/finance/subscription",
           icon: CreditCardIcon,
         },
       ],
     },
     {
-      label: "Configuration",
+      labelId: "sidebar.configuration",
       items: [
         {
-          title: "Intégrations",
-          href: "/app/settings/integrations",
-          icon: PlugIcon,
-        },
-        {
-          title: "Paramètres",
+          titleId: "sidebar.settings",
           href: "/app/settings",
           icon: SettingsIcon,
+          items: [
+            { titleId: "sidebar.generalSettings", href: "/app/settings" },
+            { titleId: "sidebar.integrations", href: "/app/settings/integrations" },
+          ],
         },
         {
-          title: "Support",
+          titleId: "sidebar.support",
           href: "/app/support",
           icon: HeadsetIcon,
         },
@@ -124,9 +131,7 @@ export const workspaceNavigation: AppShellConfig = {
     },
   ],
 
-  user: {
-    name: "Utilisateur",
-    email: "user@example.com",
-    initials: "U",
-  },
+  user: MOCK_WORKSPACE_USER,
+  workspaces: MOCK_WORKSPACES,
+  notifications: MOCK_WORKSPACE_NOTIFICATIONS,
 }

@@ -9,67 +9,70 @@ import {
   SettingsIcon,
   ChartNoAxesCombinedIcon,
 } from "lucide-react"
+import { MOCK_ADMIN_NOTIFICATIONS, MOCK_ADMIN_USER } from "./app-shell.mock"
 
 
 export const adminNavigation: AppShellConfig = {
-  brand: "Administration",
+  brandId: "app.admin",
+  homeHref: "/admin/dashboard",
+  accountHref: "/admin/settings",
 
   navigation: [
     {
-      label: "Vue générale",
+      labelId: "sidebar.overview",
       items: [
         {
-          title: "Dashboard",
+          titleId: "sidebar.dashboard",
           href: "/admin/dashboard",
           icon: LayoutDashboardIcon,
         },
         {
-          title: "Analytiques",
+          titleId: "sidebar.analytics",
           href: "/admin/analytics",
           icon: ChartNoAxesCombinedIcon,
         },
       ],
     },
     {
-      label: "Gestion",
+      labelId: "sidebar.management",
       items: [
         {
-          title: "Utilisateurs",
+          titleId: "sidebar.users",
           href: "/admin/users",
           icon: UsersIcon,
         },
         {
-          title: "Entreprises",
+          titleId: "sidebar.businesses",
           href: "/admin/businesses",
           icon: Building2Icon,
         },
       ],
     },
     {
-      label: "Finance",
+      labelId: "sidebar.finance",
       items: [
         {
-          title: "Paiements",
+          titleId: "sidebar.payments",
           href: "/admin/payments",
           icon: CreditCardIcon,
         },
         {
-          title: "Crédits",
+          titleId: "sidebar.credits",
           href: "/admin/credits",
           icon: WalletIcon,
         },
         {
-          title: "Transactions",
+          titleId: "sidebar.transactions",
           href: "/admin/transactions",
           icon: ReceiptIcon,
         },
       ],
     },
     {
-      label: "Configuration",
+      labelId: "sidebar.configuration",
       items: [
         {
-          title: "Paramètres",
+          titleId: "sidebar.settings",
           href: "/admin/settings",
           icon: SettingsIcon,
         },
@@ -77,9 +80,6 @@ export const adminNavigation: AppShellConfig = {
     },
   ],
 
-  user: {
-    name: "Administrateur",
-    email: "admin@example.com",
-    initials: "A",
-  },
+  user: MOCK_ADMIN_USER,
+  notifications: MOCK_ADMIN_NOTIFICATIONS,
 }

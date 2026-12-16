@@ -1,0 +1,30 @@
+import type { pagesFrLang } from "./pages-fr";
+
+export const pagesEnLang: Record<keyof typeof pagesFrLang, string> = {
+  "pages.workspace.dashboard.description": "Overview of your business activity.",
+  "pages.workspace.salesPages.description": "Create and manage your sales pages.",
+  "pages.workspace.orders.description": "Track and manage your customers’ orders.",
+  "pages.workspace.customers.description": "View and manage your customers.",
+  "pages.workspace.campaigns.description": "Plan and run your marketing campaigns.",
+  "pages.workspace.publications.description": "Manage your social media posts.",
+  "pages.workspace.calendar.title": "Content calendar",
+  "pages.workspace.calendar.description": "Schedule your posts over time.",
+  "pages.workspace.analytics.description": "Analyze the performance of your marketing activities.",
+  "pages.workspace.wallet.description": "Check your balance and manage your credits.",
+  "pages.workspace.transactions.description": "View your transaction history.",
+  "pages.workspace.subscription.description": "View and manage your subscription plan.",
+  "pages.workspace.integrations.description": "Connect your external accounts and services.",
+  "pages.workspace.settings.description": "Configure your workspace.",
+  "pages.workspace.support.description": "Get help and manage your support requests.",
+  "pages.workspace.notFound.title": "Page not found",
+  "pages.workspace.notFound.description": "This page does not exist in your workspace.",
+
+  "pages.admin.dashboard.description": "Overview of the platform.",
+  "pages.admin.analytics.description": "Platform-wide metrics.",
+  "pages.admin.users.description": "Manage the platform’s users.",
+  "pages.admin.businesses.description": "Manage registered businesses.",
+  "pages.admin.payments.description": "Track payments.",
+  "pages.admin.credits.description": "Configure and track credits.",
+  "pages.admin.transactions.description": "Track the platform’s transactions.",
+  "pages.admin.settings.description": "Configure the platform.",
+};

@@ -1,6 +1,6 @@
 import type { workspaceDependencies } from "@/modules/workspace/config/workspaceDependencies";
 
 
-export interface Dependencies {
+export interface AppDependencies {
     workspace: workspaceDependencies
 }
