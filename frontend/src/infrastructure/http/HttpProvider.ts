@@ -1,10 +1,10 @@
 
-import { handleCleanStoreAndNavigateToLogin } from "./handleCleanStoreAndNavigateToLogin";
 
-import { BACK_END_APP_URL } from "@/config/env";
 
-import { InternetErrorException } from "@/shared/exceptions/InternetErrorException";
+import { BACKEND_URL } from "@/app/config/env";
+import { interceptHttpException } from "./interceptHttpException";
 import InternalServerException from "@/shared/exceptions/InternalServerException";
+import { InternetErrorException } from "@/shared/exceptions/InternetErrorException";
 
 export interface HttpProviderUrlOptions {
   url: string;
@@ -30,7 +30,7 @@ export abstract class HttpProvider {
     return this.fetchData(url, {
       method: "GET",
       headers: {
-        "Content-Type": "application/json",
+        Accept: "application/json",
       },
       signal,
     });
@@ -42,17 +42,16 @@ export abstract class HttpProvider {
     signal?: AbortSignal,
     blob = false,
   ): Promise<Response> {
-    const token = await this.token();
+    void blob;
 
     return this.fetchData(url, {
       method: "POST",
       headers: {
-        "X-CSRF-TOKEN": token,
+        Accept: "application/json",
         "Content-Type": "application/json",
       },
       body: JSON.stringify(command),
       signal,
-      blob,
     });
   }
 
@@ -61,12 +60,10 @@ export abstract class HttpProvider {
     command: TCommand,
     signal?: AbortSignal,
   ): Promise<Response> {
-    const token = await this.token();
-
     return this.fetchData(url, {
       method: "PUT",
       headers: {
-        "X-CSRF-TOKEN": token,
+        Accept: "application/json",
         "Content-Type": "application/json",
       },
       body: JSON.stringify(command),
@@ -79,12 +76,10 @@ export abstract class HttpProvider {
     command: TCommand,
     signal?: AbortSignal,
   ): Promise<Response> {
-    const token = await this.token();
-
     return this.fetchData(url, {
       method: "PATCH",
       headers: {
-        "X-CSRF-TOKEN": token,
+        Accept: "application/json",
         "Content-Type": "application/json",
       },
       body: JSON.stringify(command),
@@ -92,15 +87,16 @@ export abstract class HttpProvider {
     });
   }
 
-  public async delete(url: string): Promise<Response> {
-    const token = await this.token();
-
+  public async delete(
+    url: string,
+    signal?: AbortSignal,
+  ): Promise<Response> {
     return this.fetchData(url, {
       method: "DELETE",
       headers: {
-        "X-CSRF-TOKEN": token,
-        "Content-Type": "application/json",
+        Accept: "application/json",
       },
+      signal,
     });
   }
 
@@ -108,12 +104,10 @@ export abstract class HttpProvider {
     url: string,
     data: FormData,
   ): Promise<Response> {
-    const token = await this.token();
-
     return this.fetchData(url, {
       method: "POST",
       headers: {
-        "X-CSRF-TOKEN": token,
+        Accept: "application/json",
       },
       body: data,
     });
@@ -169,13 +163,15 @@ export abstract class HttpProvider {
   }
 
   public async deleteWithResult(
-    { url }: HttpProviderUrlOptions,
+    { url, signal }: HttpProviderUrlOptions,
   ): Promise<void> {
     const response = await this.executeRequest(() =>
-      this.delete(url),
+      this.delete(url, signal),
     );
 
-    this.ensureSuccessfulResponse(response);
+    if (response.status !== 204 && response.status !== 205) {
+      await response.body?.cancel();
+    }
   }
 
   public async postFileWithResult<TResponse>(
@@ -191,15 +187,14 @@ export abstract class HttpProvider {
   public async downloadWithPost<TCommand extends object>({
     url,
     command,
+    signal,
   }: HttpProviderBodyOptions<TCommand>): Promise<{
     blob: Blob;
     fileName?: string;
   }> {
     const response = await this.executeRequest(() =>
-      this.post(url, command, undefined, true),
+      this.post(url, command, signal, true),
     );
-
-    this.ensureSuccessfulResponse(response);
 
     try {
       const disposition = response.headers.get("Content-Disposition");
@@ -207,10 +202,18 @@ export abstract class HttpProvider {
       let fileName: string | undefined;
 
       if (disposition) {
-        const match = disposition.match(/filename="?([^"]+)"?/);
+        const encodedMatch = disposition.match(
+          /filename\*=UTF-8''([^;]+)/i,
+        );
 
-        if (match?.[1]) {
-          fileName = match[1];
+        const regularMatch = disposition.match(
+          /filename="?([^";]+)"?/i,
+        );
+
+        if (encodedMatch?.[1]) {
+          fileName = decodeURIComponent(encodedMatch[1]);
+        } else if (regularMatch?.[1]) {
+          fileName = regularMatch[1];
         }
       }
 
@@ -218,24 +221,40 @@ export abstract class HttpProvider {
         blob: await response.blob(),
         fileName,
       };
-    } catch {
-      throw new InternalServerException();
+    } catch (error: unknown) {
+      if (error instanceof DOMException && error.name === "AbortError") {
+        throw error;
+      }
+
+      throw new InternalServerException(
+        "Impossible de récupérer le fichier demandé.",
+      );
     }
   }
 
-  public async download(url: string): Promise<Blob> {
+  public async download(
+    url: string,
+    signal?: AbortSignal,
+  ): Promise<Blob> {
     const response = await this.executeRequest(() =>
       this.fetchData(url, {
         method: "GET",
+        headers: {
+          Accept: "*/*",
+        },
         mode: "cors",
         referrerPolicy: "no-referrer",
-        blob: true,
+        signal,
       }),
     );
 
-    this.ensureSuccessfulResponse(response);
-
-    return response.blob();
+    try {
+      return await response.blob();
+    } catch {
+      throw new InternalServerException(
+        "Impossible de récupérer le fichier demandé.",
+      );
+    }
   }
 
   private async executeRequest(
@@ -244,12 +263,14 @@ export abstract class HttpProvider {
     try {
       const response = await request();
 
-      this.ensureSuccessfulResponse(response);
+      await interceptHttpException(response);
 
       return response;
-    } catch (error) {
-      if (error instanceof InternetErrorException ||
-          error instanceof InternalServerException) {
+    } catch (error: unknown) {
+      if (
+        error instanceof InternetErrorException ||
+        error instanceof InternalServerException
+      ) {
         throw error;
       }
 
@@ -265,16 +286,6 @@ export abstract class HttpProvider {
     }
   }
 
-  private ensureSuccessfulResponse(response: Response): void {
-    if (response.status === 500) {
-      throw new InternalServerException();
-    }
-
-    if (!response.ok) {
-      throw new Error(`Erreur HTTP : ${response.status}`);
-    }
-  }
-
   private async parseJsonResponse<TResponse>(
     response: Response,
   ): Promise<TResponse> {
@@ -285,87 +296,28 @@ export abstract class HttpProvider {
     try {
       return await response.json() as TResponse;
     } catch {
-      throw new InternalServerException();
+      throw new InternalServerException(
+        "La réponse du serveur n'est pas un JSON valide.",
+      );
     }
   }
 
   private async fetchData(
     url: string,
-    requestInit?: RequestInit & { blob?: boolean },
+    requestInit?: RequestInit,
   ): Promise<Response> {
     const fetchUrl = /^https?:\/\//i.test(url)
       ? url
-      : `${BACK_END_APP_URL}${url}`;
-
-    let response: Response;
+      : `${BACKEND_URL.replace(/\/$/, "")}/${url.replace(/^\//, "")}`;
 
     try {
-      response = await fetch(fetchUrl, {
-        ...requestInit,
-        redirect: "manual",
-      });
-    } catch (error) {
+      return await fetch(fetchUrl, requestInit);
+    } catch (error: unknown) {
       if (error instanceof DOMException && error.name === "AbortError") {
         throw error;
       }
 
       throw new InternetErrorException();
     }
-
-    if (response.status === 0) {
-      this.clearSession();
-
-      handleCleanStoreAndNavigateToLogin(
-        "Vous allez être déconnecté·e suite à une erreur, veuillez vous reconnecter puis réessayer.",
-      );
-
-      return response;
-    }
-
-    if (response.status === 419) {
-      this.clearSession();
-      window.location.reload();
-
-      return response;
-    }
-
-    if (response.status === 403) {
-      handleCleanStoreAndNavigateToLogin();
-
-      return response;
-    }
-
-    if (requestInit?.blob) {
-      return response;
-    }
-
-    if (response.status !== 204 && response.status !== 205) {
-      const responseJson: unknown = await response.clone().json().catch(
-        () => undefined,
-      );
-
-      if (responseJson === "Unauthorized") {
-        handleCleanStoreAndNavigateToLogin();
-      }
-    }
-
-    return response;
-  }
-
-  private clearSession(): void {
-    document.cookie = "laravel_session=; Path=/; Expires=Thu, 01 Jan 1970 00:00:00 GMT;";
-    document.cookie = "XSRF-TOKEN=; Path=/; Expires=Thu, 01 Jan 1970 00:00:00 GMT;";
-  }
-
-  private async token(): Promise<string> {
-    const csrfToken = document.querySelector<HTMLMetaElement>(
-      "[name=csrf-token]",
-    );
-
-    if (!csrfToken?.content) {
-      throw new Error("Le token CSRF est introuvable.");
-    }
-
-    return csrfToken.content;
   }
 }

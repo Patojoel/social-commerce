@@ -1,11 +1,14 @@
-import { Navigate, type RouteObject } from "react-router-dom"
+import { Navigate, type RouteObject } from "react-router-dom";
 
-import { WorkspaceLayout } from "../layouts/WorkspaceLayout"
-import { ModulePlaceholder } from "@/components/ui/ModulePlaceholder"
+import { WorkspaceLayout } from "../layouts/WorkspaceLayout";
+import { ModulePlaceholder } from "@/components/ui/ModulePlaceholder";
+import type { AppStore } from "@/app/store/create-store";
+import { createBusinessRoutes } from "../business/config/routes/businessRouter";
+import { WORKSPACE_ROUTES } from "./routes";
 
-export const workspaceRoutes: RouteObject[] = [
+export const workspaceRoutes = (store: AppStore): RouteObject[] => [
   {
-    path: "/app",
+    path: WORKSPACE_ROUTES.base,
     element: <WorkspaceLayout />,
     children: [
       {
@@ -22,16 +25,8 @@ export const workspaceRoutes: RouteObject[] = [
         ),
       },
 
-      // Business
-      {
-        path: "products",
-        element: (
-          <ModulePlaceholder
-            title="Produits"
-            description="Gérez votre catalogue de produits."
-          />
-        ),
-      },
+      ...createBusinessRoutes(store),
+
       {
         path: "sales-pages",
         element: (
@@ -168,4 +163,4 @@ export const workspaceRoutes: RouteObject[] = [
       },
     ],
   },
-]
+];

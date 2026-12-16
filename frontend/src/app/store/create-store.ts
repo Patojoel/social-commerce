@@ -1,27 +1,63 @@
 
 import { configureStore } from "@reduxjs/toolkit";
+import {
+    FLUSH,
+    PAUSE,
+    PERSIST,
+    PURGE,
+    REGISTER,
+    REHYDRATE,
+    persistReducer,
+    persistStore,
+} from "redux-persist";
+import localForage from "localforage";
 
-import { rootReducer } from "./root-reducer";
 import { extraArgument } from "@/app/config/extra-argument";
+import { rootReducer } from "./root-reducer";
 
-export const createAppStore = () => {
-  return configureStore({
-    reducer: rootReducer,
+// Instance dédiée au stockage de l'application.
+const storage = localForage.createInstance({
+    name: "social-commerce",
+    storeName: "redux_state",
+});
 
-    middleware: (getDefaultMiddleware) =>
-      getDefaultMiddleware({
-        thunk: {
-          extraArgument,
-        },
-        serializableCheck: true,
-      }),
-  });
+// Configuration Redux Persist.
+const persistConfig = {
+    key: "root",
+    version: 1,
+    storage,
+    whitelist: ["products"],
 };
 
-export type AppStore = ReturnType<typeof createAppStore>;
+const persistedReducer = persistReducer(
+    persistConfig,
+    rootReducer,
+);
 
-export type RootState = ReturnType<typeof rootReducer>;
+export const store = configureStore({
+    reducer: persistedReducer,
 
-export type AppDispatch = AppStore["dispatch"];
+    middleware: (getDefaultMiddleware) =>
+        getDefaultMiddleware({
+            thunk: {
+                extraArgument,
+            },
 
-export const store = createAppStore();
+            serializableCheck: {
+                ignoredActions: [
+                    FLUSH,
+                    REHYDRATE,
+                    PAUSE,
+                    PERSIST,
+                    PURGE,
+                    REGISTER,
+                ],
+            },
+        }),
+});
+
+export const persistor = persistStore(store);
+
+export type AppStore = typeof store;
+export type RootState = ReturnType<typeof store.getState>;
+export type AppDispatch = typeof store.dispatch;

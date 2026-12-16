@@ -15,7 +15,7 @@ export const GetAllProductsAsync = createAppAsyncThunk<
         command,
         {
             extra: {
-                workspace: { products: { productReadGateway } },
+                workspace: { business: { products: { productReadGateway } } },
             },
             rejectWithValue,
         },
