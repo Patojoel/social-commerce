@@ -1,10 +1,5 @@
-
-export interface CreateProductCommand {
-    name: string
-    description?: string
-    price: number
-    currency: string
-}
+import type { CreateProductCommand } from "../../usecases/create/CreateProductCommand"
+import type { CreateProductResponse } from "../../usecases/create/CreateProductResponse"
 
 export interface UpdateProductCommand {
     id: string
@@ -14,11 +9,6 @@ export interface UpdateProductCommand {
     currency?: string
 }
 
-export interface CreateProductResponse {
-    status: string,
-    message: string
-    isCreated: boolean
-}
 export interface UpdateProductResponse {
     status: string,
     message: string

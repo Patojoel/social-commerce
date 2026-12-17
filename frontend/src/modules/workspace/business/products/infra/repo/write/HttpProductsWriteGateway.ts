@@ -1,11 +1,11 @@
 import type {
-    CreateProductCommand,
-    CreateProductResponse,
     // DeleteProductResponse,
     ProductsWriteGateway,
     UpdateProductCommand,
     UpdateProductResponse,
 } from "../../../gateway/write/ProductsWriteGateway"
+import type { CreateProductCommand } from "../../../usecases/create/CreateProductCommand"
+import type { CreateProductResponse } from "../../../usecases/create/CreateProductResponse"
 
 import { HttpProvider } from "@/infrastructure/http/HttpProvider"
 import { productsApiRoutes } from "../api-routes/products-api-routes"

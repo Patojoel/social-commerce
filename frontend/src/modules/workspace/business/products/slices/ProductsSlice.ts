@@ -1,64 +1,39 @@
-import { createSlice } from "@reduxjs/toolkit";
+import { createSlice, type PayloadAction } from "@reduxjs/toolkit";
 
-import type { ErrorState } from "@/shared/errors/getErrorState";
+import type { GetAllProductsCommand } from "../usecases/all/GetAllProductsCommand";
 
-import { GetAllProductsAsync } from "../usecases/all/GetAllProductsAsync";
-import type { Product } from "../models/products";
-
+/**
+ * État client uniquement : les critères de la liste.
+ * Les produits eux-mêmes vivent dans le cache RTK Query (`infra/api/productsApi.ts`).
+ */
 interface ProductsState {
-    products: Product[];
-    total: number;
-    page: number;
-    limit: number;
-    isLoading: boolean;
-    error: ErrorState | null;
+    listCriteria: GetAllProductsCommand;
 }
 
 const initialState: ProductsState = {
-    products: [],
-    total: 0,
-    page: 1,
-    limit: 10,
-    isLoading: false,
-    error: null,
+    listCriteria: {
+        page: 1,
+        limit: 10,
+    },
 };
 
 const productsSlice = createSlice({
     name: "products",
     initialState,
     reducers: {
-        resetProductsState: () => initialState,
-        clearProductsError: (state) => {
-            state.error = null;
+        listCriteriaChanged: (
+            state,
+            action: PayloadAction<Partial<GetAllProductsCommand>>,
+        ) => {
+            Object.assign(state.listCriteria, action.payload);
         },
-    },
-    extraReducers: (builder) => {
-        builder
-            .addCase(GetAllProductsAsync.pending, (state) => {
-                state.isLoading = true;
-                state.error = null;
-            })
-            .addCase(GetAllProductsAsync.fulfilled, (state, action) => {
-                state.isLoading = false;
-                state.products = action.payload.products;
-                state.total = action.payload.total;
-                state.page = action.payload.page;
-                state.limit = action.payload.limit;
-                state.error = null;
-            })
-            .addCase(GetAllProductsAsync.rejected, (state, action) => {
-                state.isLoading = false;
-                state.error =
-                    action.payload ?? {
-                        message: action.error.message ?? "Une erreur est survenue.",
-                    };
-            });
+        listCriteriaReset: () => initialState,
     },
 });
 
 export const {
-    resetProductsState,
-    clearProductsError,
+    listCriteriaChanged,
+    listCriteriaReset,
 } = productsSlice.actions;
 
 export const productsReducer = productsSlice.reducer;
