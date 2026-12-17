@@ -1,0 +1,39 @@
+name: discord
+
+on:
+  push:
+    branches: [main, develop]
+
+permissions: {}
+
+jobs:
+  notify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Prévenir Discord du push
+        env:
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+        run: |
+          if [ -z "$DISCORD_WEBHOOK_URL" ]; then
+            echo "::error::Le secret DISCORD_WEBHOOK_URL manque : Settings > Secrets and variables > Actions."
+            exit 1
+          fi
+
+          # Les messages de commit sont lus par jq, jamais collés dans ce script.
+          jq '{
+            allowed_mentions: { parse: [] },
+            embeds: [{
+              title: "\(.commits | length) commit(s) sur \(.ref | ltrimstr("refs/heads/"))\(if .forced then " (push forcé)" else "" end)",
+              url: .compare,
+              color: 5793266,
+              author: { name: .pusher.name },
+              description: (
+                [.commits[-10:][] | "[`\(.id[0:7])`](\(.url)) \(.message | split("\n")[0][0:100]) (\(.author.name))"]
+                | join("\n")
+                | if . == "" then "Aucun nouveau commit." else . end
+              )
+            }]
+          }' "$GITHUB_EVENT_PATH" |
+            curl --silent --show-error --fail-with-body --retry 3 \
+              --header 'Content-Type: application/json' --data @- "$DISCORD_WEBHOOK_URL"
