@@ -17,4 +17,6 @@ Object.assign(process.env, {
   DB_NAME: database,
   DB_USER: user,
   DB_PASSWORD: password,
+  WEB_ORIGINS: 'http://localhost:5173',
+
 });
